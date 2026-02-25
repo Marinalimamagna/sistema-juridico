@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema Jurídico • Processos e Cálculos</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">⚖️</div>
+        <div>
+          <div class="title">Sistema Jurídico</div>
+          <div class="subtitle">Gestão de Processos e Cálculos</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn ghost" id="btnRefresh" type="button" onclick="loadProjects()">Atualizar</button>
+        <a class="btn primary" href="/health" target="_blank">Health</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid">
+        <!-- CADASTRO DE PROCESSO -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Novo Processo</h2>
+            <p>Cadastre os dados jurídicos do processo.</p>
+          </div>
+
+          <form id="formCreate" class="form" onsubmit="return saveProject(event);">
+            <label>
+              <span>Nome do Processo *</span>
+              <input id="name" type="text" required />
+            </label>
+
+            <label>
+              <span>Cliente</span>
+              <input id="cliente" type="text" />
+            </label>
+
+            <label>
+              <span>Número do Processo</span>
+              <input id="numero_processo" type="text" />
+            </label>
+
+            <label>
+              <span>Tipo de Ação</span>
+              <input id="tipo_acao" type="text" placeholder="Ex: Trabalhista, Cível..." />
+            </label>
+
+            <label>
+              <span>Vara</span>
+              <input id="vara" type="text" />
+            </label>
+
+            <label>
+              <span>Tribunal</span>
+              <input id="tribunal" type="text" />
+            </label>
+
+            <label>
+              <span>Data Inicial do Cálculo</span>
+              <input id="data_inicio" type="date" />
+            </label>
+
+            <label>
+              <span>Observações</span>
+              <textarea id="observacoes" rows="3"></textarea>
+            </label>
+
+            <button class="btn primary" type="submit" id="btnSaveProject">
+              Salvar Processo
+            </button>
+          </form>
+        </div>
+
+        <!-- LISTA DE PROCESSOS -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Processos</h2>
+            <p>Selecione um processo para registrar cálculos.</p>
+          </div>
+
+          <div style="margin: 10px 0;">
+            <select id="projectSelect" style="width:100%; padding:8px;" onchange="loadHistoryForSelectedProject()"></select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Processo</th>
+                  <th>Cliente</th>
+                  <th>Tipo</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody">
+                <tr>
+                  <td colspan="5">Carregando...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NOVO CÁLCULO -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Novo Cálculo</h2>
+            <p class="muted" style="margin-top:6px;">Escolha o tipo e preencha os campos necessários.</p>
+          </div>
+
+          <form id="formCalc" class="form" onsubmit="return saveCalc(event);">
+            <label>
+              <span>Tipo</span>
+              <select id="kind" onchange="setCalcFields(this.value)">
+                <option value="simple">Juros Simples</option>
+                <option value="compound">Juros Compostos</option>
+                <option value="fine_simple">Multa + Juros Simples</option>
+                <option value="fine_compound">Multa + Juros Compostos</option>
+                <option value="discount">Desconto (%)</option>
+                <option value="correction">Correção Monetária (índice % total)</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Valor Principal (R$)</span>
+              <input id="principal" type="number" step="0.01" required />
+            </label>
+
+            <div id="fieldRate">
+              <label>
+                <span>Taxa de Juros (% ao mês)</span>
+                <input id="rate" type="number" step="0.0001" />
+              </label>
+            </div>
+
+            <div id="fieldMonths">
+              <label>
+                <span>Meses</span>
+                <input id="months" type="number" />
+              </label>
+            </div>
+
+            <div id="fieldFine">
+              <label>
+                <span>Multa/Desconto (%)</span>
+                <input id="fine_rate" type="number" step="0.0001" />
+              </label>
+            </div>
+
+            <div id="fieldCorrection">
+              <label>
+                <span>Índice de Correção no período (%)</span>
+                <input id="correction_rate" type="number" step="0.0001" />
+              </label>
+            </div>
+
+            <button class="btn primary" type="submit" id="btnSaveCalc">
+              Salvar Cálculo
+            </button>
+          </form>
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Histórico de Cálculos</h2>
+          </div>
+
+          <div id="historyList">
+            <div style="padding:18px;">Selecione um processo...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
